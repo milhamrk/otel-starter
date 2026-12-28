@@ -1,14 +1,22 @@
-# OpenTelemetry Starter · Go
+<p align="center"><img src="icon.svg" width="82" alt=""></p>
+<h1 align="center">OpenTelemetry Starter</h1>
+<p align="center">Follow a Go request through the OpenTelemetry Collector to Jaeger, including slow and failed requests.</p>
+<p align="center">
+  <a href="https://github.com/milhamrk/otel-starter/actions/workflows/test.yml"><img src="https://github.com/milhamrk/otel-starter/actions/workflows/test.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/milhamrk/otel-starter/releases/latest"><img src="https://img.shields.io/github/v/release/milhamrk/otel-starter?color=4455bb" alt="Release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-188565" alt="MIT"></a>
+</p>
+<p align="center">
+  <b>English</b> · <a href="README.id.md">Bahasa Indonesia</a> · <a href="https://github.com/milhamrk/otel-starter/releases/latest">Download</a>
+</p>
 
-[![Test](https://github.com/milhamrk/otel-starter/actions/workflows/test.yml/badge.svg)](https://github.com/milhamrk/otel-starter/actions/workflows/test.yml)
-
-Follow a single HTTP request from Go to Jaeger. Change one query parameter to see where a slow request spends its time or why a dependency failed.
+[Download the demo](https://github.com/milhamrk/otel-starter/releases/latest) for Docker Compose or choose a standalone service binary for your platform. The binary still needs a Collector and Jaeger. Use the command below to run the full stack from source.
 
 ```mermaid
 flowchart LR
-  A[Go HTTP service] -->|OTLP gRPC| B[Collector]
-  B -->|OTLP gRPC| C[Jaeger]
-  C --> D[Trace viewer]
+  A[Go HTTP service] ---|OTLP gRPC| B[Collector]
+  B ---|OTLP gRPC| C[Jaeger]
+  C --- D[Trace viewer]
 ```
 
 ## Run the demo
@@ -61,3 +69,11 @@ go run .
 Start at [the HTTP handlers](handlers/http_handlers.go) for propagation and child spans, [the provider](tracing/tracer.go) for batching and [main.go](main.go) for graceful shutdown.
 
 `go test ./...` and `go vet ./...` run without Docker. Tests use an in-memory span recorder and a loopback gRPC receiver. CI also exercises the complete Compose stack.
+
+## Contributing
+
+Run `go test ./...` before opening a pull request. For bug reports, include steps to reproduce and a synthetic example free of personal data.
+
+## License
+
+[MIT](LICENSE) · Ilham Karyanto
