@@ -2,10 +2,15 @@ receivers:
   otlp:
     protocols:
       grpc:
+        endpoint: 0.0.0.0:4317
+
+processors:
+  batch:
+    timeout: 500ms
 
 exporters:
-  jaeger:
-    endpoint: "jaeger:14250"
+  otlp_grpc/jaeger:
+    endpoint: jaeger:4317
     tls:
       insecure: true
 
@@ -13,4 +18,5 @@ service:
   pipelines:
     traces:
       receivers: [otlp]
-      exporters: [jaeger]
+      processors: [batch]
+      exporters: [otlp_grpc/jaeger]
