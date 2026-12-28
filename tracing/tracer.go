@@ -1,36 +1,33 @@
+// Package tracing wires the standard OTLP/gRPC exporter into the Go SDK.
 package tracing
 
 import (
 	"context"
-	"log"
+	"os"
 
-	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc"
 	"go.opentelemetry.io/otel/sdk/resource"
 	"go.opentelemetry.io/otel/sdk/trace"
-	semconv "go.opentelemetry.io/otel/semconv/v1.21.0"
 )
 
-// InitTracer initializes an OpenTelemetry tracer provider.
-func InitTracer() *trace.TracerProvider {
-	ctx := context.Background()
-
-	traceExporter, err := otlptracegrpc.New(ctx,
-		otlptracegrpc.WithInsecure(),
-		otlptracegrpc.WithEndpoint("otel-collector:4317"),
-	)
-	if err != nil {
-		log.Fatal("Failed to create OTLP trace exporter:", err)
+// InitTracer defaults to local development. Remote endpoints use the exporter's
+// standard OTEL_* environment settings, including TLS and per-signal overrides.
+func InitTracer(ctx context.Context) (*trace.TracerProvider, error) {
+	var opts []otlptracegrpc.Option
+	if os.Getenv("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT") == "" && os.Getenv("OTEL_EXPORTER_OTLP_ENDPOINT") == "" {
+		opts = append(opts, otlptracegrpc.WithEndpointURL("http://127.0.0.1:4317"))
 	}
-
-	tp := trace.NewTracerProvider(
-		trace.WithBatcher(traceExporter),
-		trace.WithResource(resource.NewWithAttributes(
-			semconv.SchemaURL,
-			semconv.ServiceNameKey.String("otel-starter"),
-		)),
-	)
-	otel.SetTracerProvider(tp)
-
-	return tp
+	exporter, err := otlptracegrpc.New(ctx, opts...)
+	if err != nil {
+		return nil, err
+	}
+	name := os.Getenv("OTEL_SERVICE_NAME")
+	if name == "" {
+		name = "otel-starter"
+	}
+	return trace.NewTracerProvider(
+		trace.WithBatcher(exporter),
+		trace.WithResource(resource.NewSchemaless(attribute.String("service.name", name))),
+	), nil
 }
